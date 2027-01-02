@@ -69,8 +69,9 @@ public class Gripper implements Mechanism {
             startRollerMotor();
             while(!isPieceIn.getAsBoolean()){
                 setAngle(GripperConstants.INTAKE_OUTAKE_ANGLE);
+                coroutine.yield();
             }
-            coroutine.yield();
+            
         })
         .whenExited(()-> {stopRollerMotor(); setAngle(0);})
         .named("collect");
