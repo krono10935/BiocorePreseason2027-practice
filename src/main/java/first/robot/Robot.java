@@ -9,13 +9,19 @@ import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
 
+import first.robot.Mechanisms.Gripper.Gripper;
+
 @Logged
 public class Robot extends OpModeRobot {
-  public Robot() {}
+  private Gripper gripper = new Gripper();
+  public Robot() {
+  }
 
   @Override
   public void robotPeriodic() {
     Scheduler.getDefault().run();
     Epilogue.update(this);
+
+    gripper.updateInputs();
   }
 }
