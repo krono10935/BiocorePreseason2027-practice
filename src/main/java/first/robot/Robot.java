@@ -4,6 +4,8 @@
 
 package first.robot;
 
+import java.io.File;
+
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.littletonrobotics.junction.Logger;
@@ -16,25 +18,44 @@ import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
 
 import first.robot.Mechanisms.Gripper.Gripper;
+import first.robot.RobotConstants.RobotModes;
 
 @Logged
 public class Robot extends LoggedOpModeRobot {
   private Gripper gripper = new Gripper();
+   
   public Robot() {
-    if(isReal()){
-      Logger.addDataReceiver(new WPILOGWriter());
-      Logger.addDataReceiver(new NT4Publisher());
-      Logger.setVendorLogDirectory("home/systemcore/logs/");
+
+    switch(RobotConstants.ROBOT_MODE){
+      case REAL:
+        File usb = new File("/U");
+
+        if(usb.exists()){
+          Logger.addDataReceiver(new WPILOGWriter());
+          Logger.addDataReceiver(new NT4Publisher());
+        }
+        else{
+          Logger.addDataReceiver(new WPILOGWriter("/home/systemcore/logs/"));
+          Logger.addDataReceiver(new NT4Publisher());
+        }
+
+        break;
+      
+      case SIM:
+        Logger.addDataReceiver(new NT4Publisher());
+        break;
+      
+      case REPLAY:
+        replayMode();
+        break;
+        
     }
-    else {
-      setUseTiming(false);
-      String lopPath = LogFileUtil.findReplayLog();
-      Logger.setReplaySource(new WPILOGReader(lopPath));
-      Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(lopPath, "_sim")).withNoCompression());
-    }
+    
 
     Logger.start();
+
   }
+
 
   @Override
   public void robotPeriodic() {
@@ -42,5 +63,14 @@ public class Robot extends LoggedOpModeRobot {
     Epilogue.update(this);
 
     gripper.updateInputs();
+  }
+
+
+   private void replayMode(){
+      setUseTiming(false);
+      String logPath = LogFileUtil.findReplayLog();
+      System.out.println(logPath);
+      Logger.setReplaySource(new WPILOGReader(logPath));
+      Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")));
   }
 }
